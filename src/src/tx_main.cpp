@@ -744,8 +744,27 @@ void ICACHE_RAM_ATTR timerCallback()
   SendRCdataToRF();
 }
 
+// Channel values used when the radio runs without a handset (Auto Start):
+// sticks centred, throttle (CH3) and the arm channel (CH5) at minimum.
+static void setSafeChannels()
+{
+  for (unsigned ch = 0; ch < CRSF_NUM_CHANNELS; ++ch)
+  {
+    ChannelData[ch] = CRSF_CHANNEL_VALUE_MID;
+  }
+  ChannelData[2] = CRSF_CHANNEL_VALUE_1000;
+  ChannelData[4] = CRSF_CHANNEL_VALUE_1000;
+}
+
 static void UARTdisconnected()
 {
+  if (config.GetAutoStart())
+  {
+    // Auto Start keeps the radio on when the handset goes away, but must not
+    // keep sending its last stick positions.
+    setSafeChannels();
+    return;
+  }
   hwTimer::stop();
   setConnectionState(noCrossfire);
   // Since not going from connected -> disconnected, set LQ=0 to make sure the handset knows we stopped TXing when it comes back
@@ -1515,6 +1534,13 @@ void setup()
   {
     config.SetTlm(TLM_RATIO_1_2); // Force TLM ratio of 1:2 for balanced bi-dir link
     config.SetMotionMode(0); // Ensure motion detection is off
+    UARTconnected();
+  }
+  else if (config.GetAutoStart() && connectionState == noCrossfire)
+  {
+    // Start transmitting at power-on without a handset. Channel data can then
+    // come from a handset or as CRSF RC frames over USB serial.
+    setSafeChannels();
     UARTconnected();
   }
 }

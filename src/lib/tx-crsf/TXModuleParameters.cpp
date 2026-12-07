@@ -174,6 +174,13 @@ static selectionParameter luaModelMatch = {
     modelMatchUnit
 };
 
+static selectionParameter luaAutoStart = {
+    {"Auto Start", CRSF_TEXT_SELECTION},
+    0, // value
+    luastrOffOn,
+    STR_EMPTYSPACE
+};
+
 static commandParameter luaBind = {
     {"Bind", CRSF_COMMAND},
     lcsIdle, // step
@@ -878,6 +885,10 @@ void TXModuleEndpoint::registerParameters()
         }
         updateModelID();
       });
+      // Start the radio at power-on with safe channel values, without waiting for a handset
+      registerParameter(&luaAutoStart, [](propertiesCommon *item, uint8_t arg) {
+        config.SetAutoStart(arg);
+      });
     }
 
     // POWER folder
@@ -1020,6 +1031,7 @@ void TXModuleEndpoint::updateParameters()
   setTextSelectionValue(&luaLinkMode, config.GetLinkMode());
   updateModelID();
   setTextSelectionValue(&luaModelMatch, (uint8_t)config.GetModelMatch());
+  setTextSelectionValue(&luaAutoStart, (uint8_t)config.GetAutoStart());
   setTextSelectionValue(&luaPower, config.GetPower() - MinPower);
   if (GPIO_PIN_FAN_EN != UNDEF_PIN || GPIO_PIN_FAN_PWM != UNDEF_PIN)
   {

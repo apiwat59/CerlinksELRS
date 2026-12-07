@@ -214,6 +214,10 @@ void TxConfig::Load()
     if (nvs_get_u8(handle, "fanthresh", &value8) == ESP_OK)
         m_config.powerFanThreshold = value8;
 
+    // autostart (CerlinksELRS, added without a version bump; missing means off)
+    if (nvs_get_u8(handle, "autostart", &value8) == ESP_OK)
+        m_config.autoStart = value8 ? 1 : 0;
+
     // Both of these were added to config v5 without incrementing the version
     if (nvs_get_u32(handle, "fan", &value) == ESP_OK)
         m_config.fanMode = value;
@@ -465,6 +469,7 @@ TxConfig::Commit()
     {
         nvs_set_u8(handle, "backpackdisable", m_config.backpackDisable);
         nvs_set_u8(handle, "backpacktlmen", m_config.backpackTlmMode);
+        nvs_set_u8(handle, "autostart", m_config.autoStart);
         nvs_set_u8(handle, "dvraux", m_config.dvrAux);
         nvs_set_u8(handle, "dvrstartdelay", m_config.dvrStartDelay);
         nvs_set_u8(handle, "dvrstopdelay", m_config.dvrStopDelay);
@@ -702,6 +707,16 @@ TxConfig::SetBackpackTlmMode(uint8_t mode)
     if (m_config.backpackTlmMode != mode)
     {
         m_config.backpackTlmMode = mode;
+        m_modified |= EVENT_CONFIG_MAIN_CHANGED;
+    }
+}
+
+void
+TxConfig::SetAutoStart(bool autoStart)
+{
+    if (m_config.autoStart != autoStart)
+    {
+        m_config.autoStart = autoStart;
         m_modified |= EVENT_CONFIG_MAIN_CHANGED;
     }
 }

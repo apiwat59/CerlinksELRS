@@ -4,9 +4,19 @@ All notable changes to MurmurLRS are documented here.
 
 ## Unreleased
 
+## v0.10.0 (2026-12-07)
+
+- Add a TX **Auto Start** option (Lua/CRSF parameter, stored on the module). When on, the TX starts its radio at power-on without waiting for a handset: sticks centred, throttle (CH3) and arm (CH5) at 1000 µs. Channel data can then come from a handset or from CRSF `RC_CHANNELS` frames over USB serial. If a handset disconnects while Auto Start is on, the radio stays on and returns to those safe values instead of keeping the last stick positions. Off by default; existing configurations are unchanged.
+- Add CerLinks ELRS Simulator (`tools/cerlinks-sim`, Rust/egui): connects to the module over USB, reads its CRSF parameters, turns Auto Start on or off, and drives the TX from a virtual joystick (mouse, keyboard or USB gamepad) at 50–500 Hz, with AUX switches, an arm interlock that needs low throttle, and a live 16-channel view. Connected to a receiver, it shows the channels the receiver is outputting.
 - Sync ExpressLRS master through `36c1bf26`: radio-band binding fixes, CRSF/PWM bounds checks, telemetry updates, ESP8285 memory reductions, and single-band FHSS memory savings. Preserve encrypted Wi-Fi restrictions for the relocated TCP/WebSocket bridge and classic ESP32 UART separation. Regenerate web assets with MurmurLRS management controls.
 
 - Distinguish authentication rejects from extra packets ignored after a time slot already has valid data in optional receiver diagnostics.
+
+### Compatibility and verification
+
+Auto Start uses four spare bits of the TX configuration, so the configuration version is unchanged and modules updated from v0.9.0 keep their settings with Auto Start off. Encrypted links still require both endpoints to be built from this release with the same binding phrase. USB joystick input needs a TX whose USB port is not shared with the handset CRSF line (internal modules wired to UART0 have no separate USB serial).
+
+Encrypted ESP32 and ESP8285 TX targets compile with the change. The simulator's CRSF framing has unit tests. It was checked against an EMAX 900TX running stock ExpressLRS 4.0.1 over USB: the device was detected, but that firmware does not answer parameter reads over USB. Auto Start and USB joystick control have not yet been tested over the air.
 
 ## v0.9.0 (2026-10-02)
 
